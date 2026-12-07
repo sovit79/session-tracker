@@ -22,7 +22,7 @@ Windows는 `powershell scripts/verify.ps1` — exit 0이어야 통과.
 
 ## 규칙
 
-1. **월 MD를 손으로 편집하지 않는다.** `~/session-tracker/months/*.md`는 동기화마다 재생성된다. 추가입력은 `append`가 아니라 인덱스 재생성 전제다.
+1. **월 MD를 손으로 편집하지 않는다.** `<바탕화면|~>\session-tracker\<agent>\*.md`는 동기화마다 재생성된다. 추가입력은 `append`가 아니라 인덱스 재생성 전제다. 위치 확인은 `sessiontracker path`.
 2. **비밀번호/토큰은 argv에 넣지 않는다.** 이 도구는 그 어떤 자격증명도 요구하지 않는다. 요청하면 사기다.
 3. 세션 제목·첫 메시지는 사용자 홈에만 저장된다. 저장소·PR·블로그에 실 세션 내용을 붙이지 않는다.
 4. 스케줄 작업 이름은 고정: Windows `SessionTracker-Sync`, POSIX crontab `sessiontracker sync`. 제거는 `sessiontracker uninstall`.

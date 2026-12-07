@@ -29,10 +29,12 @@ curl -fsSL https://raw.githubusercontent.com/sovit79/session-tracker/main/instal
 
 | Agente | Almacenamiento | Reanudar | Verificado |
 |---|---|---|---|
-| Hermes | `%LOCALAPPDATA%\hermes\state.db` | `hermes --resume <id>` | 75 sesiones ✓ |
+| Hermes | `%LOCALAPPDATA%\hermes\state.db` | `hermes --resume <id>` | 76 sesiones ✓ |
 | Codex | `~/.codex/sessions/**/*.jsonl(.zst)` | `codex resume <id>` | 53 ✓ |
 | Claude Code | `~/.claude/projects/*/*.jsonl` | `claude --resume <id>` (primero `cd`) | 11 ✓ |
-| OpenClaw | `~/.openclaw/agents/*/sessions/*.jsonl` | `openclaw agent --session <id>` ※ | 0 (sin uso) |
+| Gemini / pi / Continue / jcode / OpenClaw | sus carpetas `~/.<name>/…sessions…` | ver README.en | 23/4/1 ✓ / sin instalar |
+
+Datos en **el escritorio**: `Desktop\session-tracker\<agent>\YYYY-MM.md`; agentes que siguen la convención `~/.<name>/sessions` se detectan **automáticamente**.
 
 Una sesión que cruza de mes permanece en el archivo de su mes inicial; su última actividad se actualiza en cada sincronización. Los meses nuevos generan archivos nuevos solos.
 

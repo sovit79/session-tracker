@@ -4,10 +4,13 @@
 
 # sessiontracker
 
-One install, every coding agent. It scans **Hermes, Codex, Claude Code and OpenClaw** sessions every 30 minutes and keeps them in **one Markdown file per month** — each entry has a title, first-message summary, activity span, and a copy-paste **resume command**.
+One install, every coding agent. It scans **Hermes, Codex, Claude Code, OpenClaw, jcode, Gemini CLI, pi, Continue** (and any agent following the `~/.<name>/sessions/` convention — auto-detected, no code needed) every 30 minutes and keeps them in **a folder per agent, a Markdown file per month** — each entry has a title, first-message summary, activity span, and a copy-paste **resume command**.
 
 ```
-~/session-tracker/months/2026-12.md   ← one file per month, grouped by day
+Desktop\session-tracker\           ← OneDrive-redirected desktop is auto-detected
+├── hermes\2026-12.md              ← agent folder → month file
+├── codex\2026-07.md ...
+└── index.json
 ```
 
 ## Install (one line)
@@ -47,16 +50,21 @@ A session that continues into next month stays in its start-month file; its last
 
 | Agent | Storage | Resume | Verified here |
 |---|---|---|---|
-| Hermes | `%LOCALAPPDATA%\hermes\state.db` | `hermes --resume <id>` | 75 sessions ✓ |
+| Hermes (all profiles) | `%LOCALAPPDATA%\hermes\state.db` + `profiles\*` | `hermes --resume <id>` | 76 sessions ✓ |
 | Codex | `~/.codex/sessions/**/*.jsonl(.zst)` | `codex resume <id>` | 53 ✓ |
 | Claude Code | `~/.claude/projects/*/*.jsonl` | `cd <cwd> && claude --resume <id>` | 11 ✓ |
-| OpenClaw | `~/.openclaw/agents/*/sessions/*.jsonl` | `openclaw agent --session <id>` ※ | 0 (unused) |
+| Gemini CLI | `~/.gemini/tmp/*/chats/session-*.json` | `gemini --resume <id>` ※ | 23 ✓ |
+| pi | `~/.pi/agent/sessions/**` | `pi --session "<file>"` ※ | 4 ✓ |
+| Continue | `~/.continue/sessions/` | open in IDE (no CLI) | 1 ✓ |
+| OpenClaw | `~/.openclaw/agents/*/sessions/*.jsonl` | `openclaw agent --session <id>` ※ | wired (0) |
+| jcode | `~/.jcode/sessions/*.json` | `jcode --resume <id>` | per upstream docs (not installed) |
+| convention agents | `~/.<name>/sessions` etc. | file path shown | **auto-detected** |
 
 ※ OpenClaw resume not round-trip verified (no sessions on the build machine) — check `openclaw agent --help` first.
 
 ## Verified (2026-12-07, Windows 11)
 
-- 139 sessions → 9 month files (2026-03…2026-12) in one sync
+- 166 sessions, 8 agent folders → 17 month files in one sync (2025-03…2026-12)
 - Task Scheduler job fired: data-file mtime moved within 10 s, next run exactly +30 min
 - Idempotent: two syncs differ only in the timestamp line
 - `scripts/verify.ps1` exits 0

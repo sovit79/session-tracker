@@ -40,8 +40,12 @@ $env:PYTHONPATH = $src
 & $py -X utf8 -m sessiontracker install
 if ($LASTEXITCODE -ne 0) { throw "sessiontracker install 실패 ($LASTEXITCODE)" }
 
-# 4) PATH 등록 (shim 폴더)
-$bin = Join-Path $env:USERPROFILE "session-tracker\bin"
+# 4) PATH 등록 (shim 폴더 — 데이터 위치는 도구가 답하게 한다, UTF-8 출력 주의)
+$prevEnc = [Console]::OutputEncoding
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$data = (& $py -X utf8 -m sessiontracker path | Select-Object -Last 1).Trim()
+[Console]::OutputEncoding = $prevEnc
+$bin = Join-Path $data "bin"
 $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 if ($userPath -notlike "*$bin*") {
     [Environment]::SetEnvironmentVariable("Path", "$userPath;$bin", "User")

@@ -28,7 +28,7 @@ def install_windows(interval_min):
     bd = bin_dir()
     os.makedirs(bd, exist_ok=True)
     wrapper = os.path.join(bd, "sync.cmd")
-    with open(wrapper, "w", encoding="ascii") as f:
+    with open(wrapper, "w", encoding="mbcs") as f:
         f.write("@echo off\r\nset PYTHONPATH=%s\r\n%s\r\n" % (
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))), tr))
     r = subprocess.run(

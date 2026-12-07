@@ -7,18 +7,30 @@ NAME = "hermes"
 MARK = "Hermes"
 
 
-def _db_path():
+def _db_paths():
     home = os.path.expanduser("~")
     cands = [
         os.environ.get("HERMES_STATE_DB"),
-        os.path.join(home, "AppData", "Local", "hermes", "state.db"),  # Windows
+        os.path.join(home, "AppData", "Local", "hermes", "state.db"),  # Windows 기본
         os.path.join(home, ".hermes", "state.db"),                     # POSIX
         os.path.join(home, ".local", "share", "hermes", "state.db"),
     ]
+    # Hermes 프로필이 나뉘어 있으면(profiles/*/state.db) 그 모든 세션을 함께 읽는다 —
+    # Hermes로 여는 모든 에이전트의 세션이 같은 달 파일에 모인다.
+    for base in (os.path.join(home, "AppData", "Local", "hermes"),
+                 os.path.join(home, ".hermes")):
+        prof_dir = os.path.join(base, "profiles")
+        if os.path.isdir(prof_dir):
+            for pname in sorted(os.listdir(prof_dir)):
+                cands.append(os.path.join(prof_dir, pname, "state.db"))
+    seen, out = set(), []
     for c in cands:
-        if c and os.path.isfile(c):
-            return c
-    return None
+        if c and c not in seen and os.path.isfile(c):
+            seen.add(c)
+            parent = os.path.basename(os.path.dirname(c))
+            profile = "" if parent in ("hermes", ".hermes") else parent
+            out.append((c, profile))
+    return out
 
 
 def _clean(text, limit):
@@ -33,10 +45,7 @@ def _clean(text, limit):
     return (t[:limit] + "…") if len(t) > limit else t
 
 
-def collect():
-    db = _db_path()
-    if not db:
-        return []
+def _collect_db(db, profile):
     uri = "file:" + db.replace("\\", "/") + "?mode=ro"
     con = sqlite3.connect(uri, uri=True, timeout=3)
     try:
@@ -63,15 +72,33 @@ def collect():
                 continue
             desc = _clean(first_msg.get(sid), 200)
             ttl = (title or "").strip() or desc[:60] or sid[:16]
+            meta = {k: str(v) for k, v in
+                    (("model", model), ("msgs", msgc), ("src", source)) if v}
+            if profile:
+                meta["profile"] = profile
             out.append({
                 "agent": NAME, "id": sid,
                 "title": _clean(ttl, 80), "desc": desc,
                 "cwd": cwd or "", "start": float(started),
                 "last": float(last or started),
                 "resume": "hermes --resume %s" % sid,
-                "meta": {k: str(v) for k, v in
-                         (("model", model), ("msgs", msgc), ("src", source)) if v},
+                "meta": meta,
             })
         return out
     finally:
         con.close()
+
+
+def collect():
+    out, seen = [], set()
+    for db, profile in _db_paths():
+        try:
+            for r in _collect_db(db, profile):
+                if r["id"] in seen:
+                    continue
+                seen.add(r["id"])
+                out.append(r)
+        except sqlite3.Error:
+            # 잠기거나 깨진 프로필 db는 건너뛰되 sync 전체는 살린다
+            continue
+    return out

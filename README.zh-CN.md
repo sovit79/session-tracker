@@ -29,10 +29,12 @@ curl -fsSL https://raw.githubusercontent.com/sovit79/session-tracker/main/instal
 
 | 代理 | 存储位置 | 恢复命令 | 本机验证 |
 |---|---|---|---|
-| Hermes | `%LOCALAPPDATA%\hermes\state.db` | `hermes --resume <id>` | 75 会话 ✓ |
+| Hermes | `%LOCALAPPDATA%\hermes\state.db` | `hermes --resume <id>` | 76 会话 ✓ |
 | Codex | `~/.codex/sessions/**/*.jsonl(.zst)` | `codex resume <id>` | 53 ✓ |
 | Claude Code | `~/.claude/projects/*/*.jsonl` | `claude --resume <id>`（先 cd） | 11 ✓ |
-| OpenClaw | `~/.openclaw/agents/*/sessions/*.jsonl` | `openclaw agent --session <id>` ※ | 0（未使用） |
+| Gemini / pi / Continue / jcode / OpenClaw | 各自 `~/.<name>/…sessions…` 目录 | 见 README.en 表 | 23/4/1 ✓ / 未装 |
+
+数据在**桌面** `Desktop\session-tracker\<agent>\YYYY-MM.md`；符合 `~/.<name>/sessions` 约定的新代理**自动被发现**。
 
 跨月会话保留在开始月份文件中，最近活动时间每次同步更新；新月份自动生成新文件。
 

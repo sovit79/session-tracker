@@ -29,10 +29,12 @@ curl -fsSL https://raw.githubusercontent.com/sovit79/session-tracker/main/instal
 
 | エージェント | 保存場所 | 再開コマンド | 実機検証 |
 |---|---|---|---|
-| Hermes | `%LOCALAPPDATA%\hermes\state.db` | `hermes --resume <id>` | 75件 ✓ |
+| Hermes | `%LOCALAPPDATA%\hermes\state.db` | `hermes --resume <id>` | 76件 ✓ |
 | Codex | `~/.codex/sessions/**/*.jsonl(.zst)` | `codex resume <id>` | 53件 ✓ |
 | Claude Code | `~/.claude/projects/*/*.jsonl` | `claude --resume <id>`（cd 要） | 11件 ✓ |
-| OpenClaw | `~/.openclaw/agents/*/sessions/*.jsonl` | `openclaw agent --session <id>` ※ | 0件 |
+| Gemini / pi / Continue / jcode / OpenClaw | 各 `~/.<name>/…sessions…` | README.en 参照 | 23/4/1件 ✓ / 未導入 |
+
+データはデスクトップの `Desktop\session-tracker\<agent>\YYYY-MM.md`（OneDrive 移動も自動認識）。`~/.<name>/sessions` 規約の新生エージェントはコード不要で自動検出。
 
 月をまたぐセッションは開始月のファイルに残り、最終活動時刻が同期ごとに更新される。新しい月は自動で新ファイル。
 

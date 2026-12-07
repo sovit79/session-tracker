@@ -8,7 +8,8 @@ from . import store
 
 WEEKDAY_KO = ["월", "화", "수", "목", "금", "토", "일"]
 AGENT_MARK = {"hermes": "Hermes", "codex": "Codex", "claude": "Claude",
-              "openclaw": "OpenClaw"}
+              "openclaw": "OpenClaw", "jcode": "jcode", "gemini": "Gemini",
+              "pi": "pi", "continue": "Continue"}
 
 
 def md_escape(s):
@@ -42,20 +43,15 @@ def render_entry(r):
     return "\n".join(lines)
 
 
-def render_month(month, recs, warnings):
+def render_month(month, agent, recs, warnings):
     days = {}
     for r in recs:
         days.setdefault(day_of(r["start"]), []).append(r)
-    counts = {}
-    for r in recs:
-        counts[r["agent"]] = counts.get(r["agent"], 0) + 1
     head = [
-        "# %s — 세션 로그" % month,
+        "# %s · %s — 세션 로그" % (AGENT_MARK.get(agent, agent), month),
         "",
-        "> 자동 생성: `sessiontracker sync` · 마지막 동기화 %s · 세션 %d개 (%s)" % (
-            store.now_iso().replace("T", " "), len(recs),
-            ", ".join("%s %d" % (AGENT_MARK.get(a, a), c)
-                      for a, c in sorted(counts.items()))),
+        "> 자동 생성: `sessiontracker sync` · 마지막 동기화 %s · 세션 %d개" % (
+            store.now_iso().replace("T", " "), len(recs)),
         "> 이 파일을 손으로 편집하지 말 것 — 동기화마다 통째로 다시 쓰인다.",
     ]
     if warnings:
@@ -70,22 +66,33 @@ def render_month(month, recs, warnings):
 
 
 def write_all_months(records, warnings):
-    """index 레코드 전체에서 months/*.md 를 재생성. 남은 구 파일은 삭제."""
-    md = store.months_dir()
-    by_month = {}
+    """index 레코드 전체에서 <home>/<agent>/YYYY-MM.md 를 재생성. 구 파일 정리."""
+    grouped = {}
     for r in records:
         try:
-            by_month.setdefault(month_of(r["start"]), []).append(r)
+            m = month_of(r["start"])
         except (ValueError, OSError):
             continue
+        grouped.setdefault(r["agent"], {}).setdefault(m, []).append(r)
     written = []
-    for month, recs in sorted(by_month.items()):
-        path = os.path.join(md, month + ".md")
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(render_month(month, recs, warnings))
-        written.append((month, len(recs)))
-    keep = {m + ".md" for m in by_month}
-    for fn in os.listdir(md):
-        if re.fullmatch(r"\d{4}-\d{2}\.md", fn) and fn not in keep:
-            os.remove(os.path.join(md, fn))
+    for agent, months in sorted(grouped.items()):
+        d = store.agent_dir(agent)
+        for month, recs in sorted(months.items()):
+            path = os.path.join(d, month + ".md")
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(render_month(month, agent, recs, warnings))
+            written.append((agent, month, len(recs)))
+        keep = {m + ".md" for m in months}
+        for fn in os.listdir(d):
+            if re.fullmatch(r"\d{4}-\d{2}\.md", fn) and fn not in keep:
+                os.remove(os.path.join(d, fn))
+    #이번 스캔에 아예 없는 에이전트 폴더의 월 파일도 정리
+    home = store.data_home()
+    if os.path.isdir(home):
+        for entry in os.listdir(home):
+            p = os.path.join(home, entry)
+            if os.path.isdir(p) and entry not in grouped:
+                for fn in os.listdir(p):
+                    if re.fullmatch(r"\d{4}-\d{2}\.md", fn):
+                        os.remove(os.path.join(p, fn))
     return written

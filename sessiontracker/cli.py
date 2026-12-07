@@ -43,55 +43,88 @@ def do_sync(quiet=False):
     store.save_settings(s)
     if not quiet:
         total = len(merged)
-        _out("동기화 완료: 세션 %d개 → 월 파일 %d개 (%s)" % (
-            total, len(written),
-            ", ".join("%s:%d" % (m, n) for m, n in written) or "없음"))
+        _out("동기화 완료: 세션 %d개 → %s" % (
+            total,
+            ", ".join("%s/%s:%d" % w for w in written) or "없음"))
+        _out("위치: %s" % store.data_home())
         if warnings:
             _out("경고: " + "; ".join(warnings))
     return 0
 
 
 def do_months():
-    d = store.months_dir()
-    files = sorted(glob.glob(os.path.join(d, "*.md")))
-    if not files:
-        _out("월 파일이 없다. 먼저 `sessiontracker sync` 를 실행할 것.")
+    home = store.data_home()
+    rows = []
+    if os.path.isdir(home):
+        for agent in sorted(os.listdir(home)):
+            d = os.path.join(home, agent)
+            if not os.path.isdir(d):
+                continue
+            files = sorted(glob.glob(os.path.join(d, "*.md")))
+            if files:
+                rows.append((agent, files, d))
+    if not rows:
+        _out("월 파일이 없다 (%s). 먼저 `sessiontracker sync` 를 실행할 것." % home)
         return 1
-    _out("저장 위치: %s" % d)
+    _out("저장 위치: %s" % home)
     _out("")
-    for p in files:
-        month = os.path.basename(p)[:-3]
-        with open(p, encoding="utf-8") as f:
-            text = f.read()
-        n = text.count("\n### ")
-        agents = sorted(set(re.findall(r"\n### (\w+) ·", text)))
-        _out("  %s  세션 %3d  (%s)   → sessiontracker view %s" % (
-            month, n, ", ".join(agents), month))
+    for agent, files, d in rows:
+        total = 0
+        parts = []
+        for p in files:
+            with open(p, encoding="utf-8") as f:
+                n = f.read().count("\n### ")
+            total += n
+            parts.append("%s(%d)" % (os.path.basename(p)[:-3], n))
+        _out("  %-9s %3d세션  %s" % (agent, total, " ".join(parts)))
+        _out("            → sessiontracker view <월> --agent %s" % agent)
     return 0
+
+
+def _load(path, agent=None):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    if not agent:
+        return text
+    kept, drop = [], False
+    for line in text.splitlines(keepends=True):
+        if line.startswith("### "):
+            drop = not line.lower().startswith("### %s " % agent.lower()) \
+                and ("· %s " % agent).lower() not in line.lower() \
+                and (agent.lower() + " ·") not in line.lower()
+        if not drop:
+            kept.append(line)
+    return "".join(kept)
 
 
 def do_view(month, agent=None):
     if not MONTH_RE.match(month):
         _out("형식: YYYY-MM (예: %s)" % store.now_iso()[:7])
         return 2
-    p = os.path.join(store.months_dir(), month + ".md")
-    if not os.path.isfile(p):
-        _out("그 달 파일이 없다: %s  (`sessiontracker` 로 월 목록 확인)" % p)
-        return 1
-    with open(p, encoding="utf-8") as f:
-        text = f.read()
+    home = store.data_home()
+    fn = month + ".md"
     if agent:
-        kept, cur, drop = [], None, False
-        for line in text.splitlines(keepends=True):
-            if line.startswith("### "):
-                drop = ("· %s " % agent).lower() not in line.lower() \
-                    and not line.lower().startswith("### %s " % agent.lower())
-            if not drop:
-                kept.append(line)
-        _out("# %s (%s 필터)" % (month, agent))
-        _out("".join(kept))
-    else:
-        _out(text)
+        d = os.path.join(home, agent.lower())
+        p = os.path.join(d, fn)
+        if not os.path.isfile(p):
+            _out("그 달 파일이 없다: %s  (`sessiontracker` 로 목록)" % p)
+            return 1
+        _out(_load(p))
+        return 0
+    found = []
+    if os.path.isdir(home):
+        for a in sorted(os.listdir(home)):
+            p = os.path.join(home, a, fn)
+            if os.path.isfile(p):
+                found.append((a, p))
+    if not found:
+        _out("%s 월 세션이 없다 (%s)  — `sessiontracker` 로 월 목록 확인" % (month, home))
+        return 1
+    out = []
+    for a, p in found:
+        out.append(_load(p))
+        out.append("")
+    _out("\n".join(out))
     return 0
 
 
@@ -114,11 +147,13 @@ def do_search(term, month=None):
 def do_status():
     s = store.load_settings()
     found, detail = sched.task_status()
-    d = store.months_dir()
-    files = [os.path.basename(p) for p in glob.glob(os.path.join(d, "*.md"))]
+    d = store.data_home()
+    files = sorted(glob.glob(os.path.join(d, "*", "*.md")))
     _out("sessiontracker %s" % __version__)
-    _out("데이터     : %s" % store.data_home())
-    _out("월 파일    : %s" % (", ".join(files) or "없음"))
+    _out("데이터     : %s" % d)
+    _out("월 파일    : %s" % (", ".join(
+        "%s/%s" % (os.path.basename(os.path.dirname(p)), os.path.basename(p)[:-3])
+        for p in files) or "없음"))
     _out("마지막 sync: %s" % s.get("last_sync", "실행적 없음"))
     if s.get("warnings"):
         _out("마지막 경고: %s" % "; ".join(s["warnings"]))
@@ -151,7 +186,7 @@ def do_install(interval):
         shim = os.path.join(shim_dir, "sessiontracker.cmd")
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         py = sys.executable or "python"
-        with open(shim, "w", encoding="ascii") as f:
+        with open(shim, "w", encoding="mbcs") as f:
             f.write("@echo off\r\nset PYTHONPATH=%s\r\n\"%s\" -X utf8 -m sessiontracker %%*\r\n"
                     % (root, py))
     else:
