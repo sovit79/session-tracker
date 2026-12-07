@@ -1,0 +1,11 @@
+# 생성물 — 사용자 홈(~/session-tracker)에 쓰인다. 저장소에 두지 않는다.
+months/
+index.json
+settings.json
+bin/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+*.egg-info/
