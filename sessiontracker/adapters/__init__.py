@@ -12,9 +12,11 @@
   meta    : 모델/메시지수 등 임의 문자열 dict
 """
 
-from . import hermes, codex, claude, openclaw, jcode, gemini, pi, concontinue, auto
+from . import (hermes, codex, claude, openclaw, jcode, gemini, pi, concontinue,
+               vscode_tasks, amazonq, auto)
 
-REGISTRY = [hermes, codex, claude, openclaw, jcode, gemini, pi, concontinue, auto]
+REGISTRY = [hermes, codex, claude, openclaw, jcode, gemini, pi, concontinue,
+            vscode_tasks, amazonq, auto]
 
 
 def scan_all(warn):

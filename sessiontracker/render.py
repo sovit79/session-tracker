@@ -9,7 +9,9 @@ from . import store
 WEEKDAY_KO = ["월", "화", "수", "목", "금", "토", "일"]
 AGENT_MARK = {"hermes": "Hermes", "codex": "Codex", "claude": "Claude",
               "openclaw": "OpenClaw", "jcode": "jcode", "gemini": "Gemini",
-              "pi": "pi", "continue": "Continue"}
+              "pi": "pi", "continue": "Continue", "roo": "Roo Code",
+              "cline": "Cline", "kilo": "Kilo", "amazonq": "Amazon Q",
+              "qwen": "Qwen Code", "iflow": "iFlow"}
 
 
 def md_escape(s):
