@@ -4,7 +4,7 @@
 
 # sessiontracker
 
-Hermes · Codex · Claude Code · OpenClaw · jcode · Gemini · pi · Continue — 여러 코딩 에이전트를 쓰다 보면 "그 세션 어디로 가지?"가 문제다.
+Hermes · Codex · Claude Code · OpenClaw · jcode · Gemini(Qwen/iFlow 포함) · pi · Continue · Roo Code/Cline/Kilo · Amazon Q — 여러 코딩 에이전트를 쓰다 보면 "그 세션 어디로 가지?"가 문제다.
 이 도구는 설치 한 번으로 **30분마다** 이 PC에 설치된 모든 에이전트의 세션을 스캔해 **에이전트별 폴더 · 월별 MD 파일**로 정리한다.
 각 세션마다 제목, 첫 메시지 요약, 활동 시간, 그리고 **복붙하면 바로 돌아가는 재개 명령어**가 들어간다.
 규약(`~/.<agent>/sessions/`)을 따르는 신규 에이전트는 **코드 없이 자동 탐지**된다.
@@ -74,8 +74,10 @@ curl -fsSL https://raw.githubusercontent.com/sovit79/session-tracker/main/instal
 | Hermes (전체 프로필 포함) | `%LOCALAPPDATA%\hermes\state.db` + `profiles\*\state.db` (sqlite) | `hermes --resume <id>` | 76세션 ✓ |
 | Codex | `~/.codex/sessions/**/rollout-*.jsonl` + `history.jsonl` | `codex resume <id>` | 53세션 ✓ |
 | Claude Code | `~/.claude/projects/<slug>/<uuid>.jsonl` | `cd <경로> && claude --resume <id>` | 11세션 ✓ |
-| Gemini CLI | `~/.gemini/tmp/<proj>/chats/session-*.json` | `gemini --resume <id>` ※ | 23세션 ✓ |
+| Gemini CLI (Qwen Code·iFlow는 같은 포크 레이아웃) | `~/.gemini/tmp/<proj>/chats/session-*.json` | `gemini --resume <id>` ※ | 21세션 ✓ |
 | pi | `~/.pi/agent/sessions/<cwd>/<iso>_<uuid>.jsonl` | `pi --session "<파일>"` ※ | 4세션 ✓ |
+| Roo Code / Cline / Kilo | `%APPDATA%\<Code\|Cursor\|…>\User\globalStorage\<확장>\tasks\_index.json` | IDE 확장 이력에서 재개 (CLI 없음) | Roo 8세션 ✓ |
+| Amazon Q | `~/.aws/amazonq/history/chat-history-*.json` | IDE 확장 탭에서 재개 | 1세션 ✓ |
 | Continue | `~/.continue/sessions/` | IDE에서 열기 (CLI 없음) | 1세션 ✓ |
 | OpenClaw | `~/.openclaw/agents/<agent>/sessions/*.jsonl` | `openclaw agent --session <id>` ※ | 경로 대응 (세션 0) |
 | jcode | `~/.jcode/sessions/*.json` | `jcode --resume <id>` | 경로·재개 upstream 문서 확인 (미설치) |
@@ -87,7 +89,7 @@ curl -fsSL https://raw.githubusercontent.com/sovit79/session-tracker/main/instal
 
 | 주장 | 통과 조건 | 관찰 (2026-12-07, Windows 11 / python 3.13–3.14) |
 |---|---|---|
-| 전 에이전트 스캔 | sync 후 세션 > 0 | 166세션 · 8개 에이전트 폴더 → 월 파일 17개 (2025-03 ~ 2026-12) |
+| 전 에이전트 스캔 | sync 후 세션 > 0 | 175세션 · 8개 에이전트 폴더(amazonq·claude·codex·continue·gemini·hermes·pi·roo) → 월 파일 19개 (2025-03 ~ 2026-12) |
 | 30분 자동 갱신 | 태스크 등록 + 실동작 | `SessionTracker-Sync` 등록, 강제 실행 2회로 `settings.json` 갱신 확인(22:11), 인터프리터는 `C:\Python313` 고정 |
 | 멱등성 | 동기화 2회 산출물 동일 | 타임스탬프 줄 제외 diff 0 |
 | 재개 가능한가 | MD의 명령 복붙 실행 | `- 재개:` 라인 확인, Hermes 재개 ID 실존 |
@@ -105,6 +107,8 @@ curl -fsSL https://raw.githubusercontent.com/sovit79/session-tracker/main/instal
 8. `.ps1`에 한글이 있으면 **UTF-8 BOM 필수** — BOM 없으면 PowerShell 5.1이 cp949로 디코딩해서 한글 출력 전부 깨진다.
 
 ## 관련 저장소
+
+📝 배경 설명 글: https://sovit79.tistory.com/201
 
 [ditto-winv](https://github.com/sovit79/ditto-winv) · [gridtile](https://github.com/sovit79/gridtile) · [jcode-termux](https://github.com/sovit79/jcode-termux) · [lazzy-anthropic-alibaba](https://github.com/sovit79/lazzy-anthropic-alibaba) · [telegram-agent-live-chat](https://github.com/sovit79/telegram-agent-live-chat)
 

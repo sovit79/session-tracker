@@ -32,7 +32,7 @@ curl -fsSL https://raw.githubusercontent.com/sovit79/session-tracker/main/instal
 | Hermes | `%LOCALAPPDATA%\hermes\state.db` | `hermes --resume <id>` | 76件 ✓ |
 | Codex | `~/.codex/sessions/**/*.jsonl(.zst)` | `codex resume <id>` | 53件 ✓ |
 | Claude Code | `~/.claude/projects/*/*.jsonl` | `claude --resume <id>`（cd 要） | 11件 ✓ |
-| Gemini / pi / Continue / jcode / OpenClaw | 各 `~/.<name>/…sessions…` | README.en 参照 | 23/4/1件 ✓ / 未導入 |
+| Gemini / pi / Continue / jcode / OpenClaw / Roo / Cline / Kilo / Amazon Q / Qwen / iFlow | 各保存場所 | README.en 参照 | 21/4/1件 ✓ / Roo 8件 ✓ / 未導入あり |
 
 データはデスクトップの `Desktop\session-tracker\<agent>\YYYY-MM.md`（OneDrive 移動も自動認識）。`~/.<name>/sessions` 規約の新生エージェントはコード不要で自動検出。
 

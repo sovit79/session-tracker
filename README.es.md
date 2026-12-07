@@ -32,7 +32,7 @@ curl -fsSL https://raw.githubusercontent.com/sovit79/session-tracker/main/instal
 | Hermes | `%LOCALAPPDATA%\hermes\state.db` | `hermes --resume <id>` | 76 sesiones ✓ |
 | Codex | `~/.codex/sessions/**/*.jsonl(.zst)` | `codex resume <id>` | 53 ✓ |
 | Claude Code | `~/.claude/projects/*/*.jsonl` | `claude --resume <id>` (primero `cd`) | 11 ✓ |
-| Gemini / pi / Continue / jcode / OpenClaw | sus carpetas `~/.<name>/…sessions…` | ver README.en | 23/4/1 ✓ / sin instalar |
+| Gemini / pi / Continue / jcode / OpenClaw / Roo / Cline / Kilo / Amazon Q / Qwen / iFlow | ver rutas en README.en | ver tabla README.en | 21/4/1 ✓ / Roo 8 ✓ / varios sin instalar |
 
 Datos en **el escritorio**: `Desktop\session-tracker\<agent>\YYYY-MM.md`; agentes que siguen la convención `~/.<name>/sessions` se detectan **automáticamente**.
 

@@ -32,7 +32,7 @@ curl -fsSL https://raw.githubusercontent.com/sovit79/session-tracker/main/instal
 | Hermes | `%LOCALAPPDATA%\hermes\state.db` | `hermes --resume <id>` | 76 会话 ✓ |
 | Codex | `~/.codex/sessions/**/*.jsonl(.zst)` | `codex resume <id>` | 53 ✓ |
 | Claude Code | `~/.claude/projects/*/*.jsonl` | `claude --resume <id>`（先 cd） | 11 ✓ |
-| Gemini / pi / Continue / jcode / OpenClaw | 各自 `~/.<name>/…sessions…` 目录 | 见 README.en 表 | 23/4/1 ✓ / 未装 |
+| Gemini / pi / Continue / jcode / OpenClaw / Roo / Cline / Kilo / Amazon Q / Qwen / iFlow | 各自存储目录 | 见 README.en 表 | 21/4/1 ✓ / Roo 8 ✓ / 未装若干 |
 
 数据在**桌面** `Desktop\session-tracker\<agent>\YYYY-MM.md`；符合 `~/.<name>/sessions` 约定的新代理**自动被发现**。
 
