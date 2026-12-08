@@ -115,3 +115,14 @@ curl -fsSL https://raw.githubusercontent.com/sovit79/session-tracker/main/instal
 ## 라이선스
 
 MIT. 이 저장소는 한 대의 PC에서 검증한 절차만 담는다. 토큰은 저장소에 없다. 세션 내용(제목·첫 메시지)은 사용자 홈의 MD에만 존재하며 저장소로 올라가지 않는다.
+
+
+---
+
+## ☕ 후원 (Solana)
+
+```
+7ezFFRe8fvEPPFySXcgUZoh9sHWN7De7gDCEVceVgDGm
+```
+
+SOL·USDC·USDT 모두 이 주소 하나로 받는다 (SPL 네트워크). **SPL 외 네트워크로 보내면 회수 불가**이며, 이 주소와 다른 주소를 요구하는 사람은 전부 사기다. 유료 애는 스토어 구매가 가장 좋은 후원, 코인은 그 다음이다.
